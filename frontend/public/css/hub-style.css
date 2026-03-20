@@ -1,0 +1,243 @@
+:root {
+    --navy: #1A2E44;
+    --gold: #C5A059;
+    --white: #ffffff;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.stripe-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+}
+
+/* Center Branding - Refined for 140px logo */
+.brand-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+    pointer-events: none;
+    background: var(--white);
+    padding: 20px; /* Balanced padding */
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(0,0,0,0.1);
+}
+
+.hub-logo {
+    width: 140px; /* Reduced slightly from 160px */
+    display: block;
+}
+
+/* Stripes Logic */
+.stripe {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    position: relative;
+}
+
+.rooms-stripe {
+    background-color: var(--navy);
+    color: var(--white);
+}
+
+.tables-stripe {
+    background-color: #f8f9fa;
+    color: var(--navy);
+}
+
+/* Hover Interaction: The hovered stripe grows */
+.stripe:hover {
+    flex: 1.4;
+}
+
+.rooms-stripe:hover {
+    background-color: #122132;
+}
+
+.tables-stripe:hover {
+    background-color: #eeeeee;
+}
+
+/* Content Typography */
+.stripe-content {
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.stripe:hover .stripe-content {
+    transform: scale(1.1);
+}
+
+.stripe-content h2 {
+    font-size: 2.5rem;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+
+.stripe-content p {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    color: var(--gold);
+}
+
+/* Exit Button */
+.btn-exit {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: #999;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+}
+
+.btn-exit:hover {
+    color: var(--gold);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .hub-logo {
+        width: 110px;
+    }
+    .brand-overlay {
+        padding: 15px;
+    }
+    .stripe-content h2 {
+        font-size: 1.8rem;
+    }
+}
+
+.btn-logout {
+    position: absolute;
+    bottom: 30px;
+    right: 40px;
+    background: transparent;
+    border: 1px solid rgba(153, 153, 153, 0.3);
+    color: #999;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    z-index: 110;
+}
+
+.btn-logout:hover {
+    color: red;
+    border-color: red;
+    background: rgba(246, 4, 4, 0.05);
+}
+
+.btn-profile {
+    position: absolute;
+    bottom: 30px;
+    right: 200px;
+    background: transparent;
+    border: 1px solid rgba(153, 153, 153, 0.3);
+    color: #999;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    z-index: 110;
+}
+
+.btn-profile:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(197, 160, 89, 0.05);
+}
+
+/* Ensure the buttons are visible on mobile */
+@media (max-width: 600px) {
+    .btn-logout {
+        bottom: 20px;
+        right: 20px;
+        padding: 8px 15px;
+    }
+
+    .btn-profile {
+        bottom: 20px;
+        right: 120px;
+        padding: 8px 15px;
+    }
+
+    .btn-booking {
+        bottom: 20px;
+        right: 220px;
+        padding: 8px 15px;
+    }
+}
+
+.btn-booking {
+    position: absolute;
+    bottom: 30px;
+    right: 360px;
+    background: transparent;
+    border: 1px solid rgba(153, 153, 153, 0.3);
+    color: #999;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    z-index: 110;
+}
+
+.btn-booking:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(197, 160, 89, 0.05);
+}
+
+/* --- OVERWRITE MOBILE BUTTONS NEAT ALIGNMENT --- */
+
+/* Ensure the buttons are visible and stacked neatly on mobile */
+@media (max-width: 600px) {
+    .btn-logout {
+        bottom: 20px !important;
+        right: 20px !important;
+        padding: 8px 15px !important;
+    }
+
+    .btn-profile {
+        bottom: 20px !important;
+        right: 120px !important;
+        padding: 8px 15px !important;
+    }
+
+    .btn-booking {
+        bottom: 20px !important;
+        left: 20px !important;
+        right: auto !important;
+        padding: 8px 15px !important;
+    }
+}

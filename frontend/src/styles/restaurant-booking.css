@@ -1,0 +1,688 @@
+/* --- Airbnb Style Restaurant Booking Core Styles --- */
+
+:root {
+  --airbnb-red: #ff385c;
+  --airbnb-dark: #222222;
+  --airbnb-gray: #717171;
+  --airbnb-light: #f7f7f7;
+  --border-color: #dddddd;
+  --success-bg: #e6fcf5;
+  --success-text: #0ca678;
+}
+
+.restaurant-booking-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  color: var(--airbnb-dark);
+}
+
+/* --- Listing Header --- */
+.listing-header {
+  margin-bottom: 24px;
+}
+
+.listing-header h1 {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--airbnb-dark);
+  margin-bottom: 4px;
+}
+
+.listing-info {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--airbnb-dark);
+}
+
+.listing-info .rating {
+  font-weight: 600;
+}
+
+.listing-info .location {
+  text-decoration: underline;
+  color: var(--airbnb-gray);
+  margin: 0 8px;
+}
+
+.action-buttons {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.btn-action {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--airbnb-dark);
+  text-decoration: underline;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* --- Photo Gallery Grid --- */
+.listing-gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 400px;
+  margin-bottom: 48px;
+}
+
+.main-photo {
+  position: relative;
+  height: 100%;
+}
+
+.main-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.sub-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  height: 100%;
+}
+
+.sub-photo {
+  position: relative;
+  height: 100%;
+}
+
+.sub-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.badge-360 {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.icon-360 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 24px;
+  background: rgba(255,255,255,0.8);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Listing Body Grid --- */
+.listing-body {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  gap: 80px;
+}
+
+.listing-content {
+  overflow: visible;
+}
+
+.divider {
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  margin: 24px 0;
+}
+
+/* --- Host Info --- */
+.host-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.host-info h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.host-info p {
+  color: var(--airbnb-gray);
+  font-size: 16px;
+}
+
+.host-avatar {
+  background: #cecece;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* --- Highlights --- */
+.highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.highlight-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.hl-icon {
+  font-size: 24px;
+}
+
+.highlight-item h4 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.highlight-item p {
+  font-size: 14px;
+  color: var(--airbnb-gray);
+}
+
+.listing-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #222;
+}
+
+/* --- Amenities Grid --- */
+.amenities-section h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.amenities-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.amenities-grid div {
+  font-size: 16px;
+  color: #222;
+}
+
+/* --- FloorPlan Picker --- */
+.floorplan-picker-section {
+  margin-top: 40px;
+}
+
+.picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.picker-header h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.view-toggles {
+  display: flex;
+  background: var(--airbnb-light);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-btn.active {
+  background: white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  font-weight: 600;
+}
+
+.space-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tab-btn {
+  background: none;
+  border: 1px solid var(--border-color);
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: black;
+  color: white;
+  border-color: black;
+}
+
+.viewport-wrapper {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  height: 480px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9f9f9;
+}
+
+.image-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  transition: transform 0.2s;
+}
+
+.floor-plan-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.iframe-viewer {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* --- Table Marker Absolute Placement --- */
+.table-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 10;
+}
+
+.table-marker.booked {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.marker-dot {
+  background: white;
+  border: 4px solid var(--airbnb-red);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.19);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: black;
+  transition: transform 0.2s;
+}
+
+.table-marker:hover .marker-dot {
+  transform: scale(1.15);
+}
+
+.table-marker.selected .marker-dot {
+  background: var(--airbnb-red);
+  color: white;
+  box-shadow: 0 0 0 4px rgba(255, 56, 92, 0.2);
+}
+
+.table-marker.booked .marker-dot {
+  background: #cecece;
+  border-color: #888;
+}
+
+.pulse {
+  position: absolute;
+  top: 0; left: 0; width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--airbnb-red);
+  animation: pulseAnime 2s infinite ease-out;
+  box-sizing: border-box;
+}
+
+@keyframes pulseAnime {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.status-badge {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #444;
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* --- Tooltips inside markers --- */
+.table-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+  padding: 10px;
+  width: 140px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 20;
+}
+
+.table-marker:hover .table-tooltip {
+  opacity: 1;
+}
+
+.tt-row {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.tt-status {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid #eee;
+}
+
+.tt-status.available { color: var(--success-text); }
+.tt-status.booked { color: var(--airbnb-red); }
+
+.zoom-banner {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  padding: 6px 12px;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.zoom-banner button {
+  background: none; border: none; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+
+/* --- Sticky Sidebar Form / Widget --- */
+.listing-sidebar {
+  position: relative;
+}
+
+.booking-widget {
+  position: sticky;
+  top: 110px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: rgba(0, 0, 0, 0.12) 0px 6px 16px;
+  background: white;
+}
+
+.widget-header {
+  margin-bottom: 24px;
+}
+
+.widget-header .price {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.widget-header .price-label {
+  font-size: 16px;
+  color: var(--airbnb-gray);
+  font-weight: 400;
+}
+
+.widget-form {
+  border: 1px solid #b0b0b0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #b0b0b0;
+}
+
+.input-block {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-block label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--airbnb-dark);
+  margin-bottom: 4px;
+}
+
+.input-block input, .input-block select {
+  border: none;
+  font-size: 14px;
+  color: var(--airbnb-dark);
+  padding: 0;
+  outline: none;
+  background: transparent;
+}
+
+.input-block:first-child {
+  border-right: 1px solid #b0b0b0;
+}
+
+.block-full {
+  border: none;
+}
+
+.selected-summary {
+  background: var(--success-bg);
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #b2f2bb;
+  margin-bottom: 16px;
+}
+
+.sum-header { color: var(--success-text); font-weight: 600; font-size: 14px; }
+.sum-detail { font-size: 12px; color: #555; }
+
+.warning-summary {
+  background: #fef1ec;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #ffd8a8;
+  color: #d9480f;
+  font-size: 13px;
+ 
+}
+
+.btn-reserve {
+  width: 100%;
+  background: var(--airbnb-red);
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-reserve:hover:not(.disabled) { opacity: 0.9; }
+.btn-reserve.disabled { background: #cecece; cursor: not-allowed; }
+
+.note-text {
+  text-align: center;
+  font-size: 12px;
+  color: var(--airbnb-gray);
+  margin-top: 12px;
+}
+
+/* --- Secondary Steps Cards (Confirmation, Payment, Success) Layout format matching --- */
+.confirmation-card, .payment-card, .success-card {
+  max-width: 500px;
+  margin: 60px auto;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+
+.details-section, .booking-summary {
+  background: var(--airbnb-light);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.detail-row, .summary-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.summary-total {
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+
+.button-group {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.btn-secondary {
+  flex: 1;
+  background: white;
+  border: 1px solid black;
+  color: black;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  flex: 1;
+  background: var(--airbnb-red);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-full { width: 100%; }
+
+.success-card { text-align: center; }
+.success-icon { font-size: 48px; margin-bottom: 16px; }
+.confirmation-summary { margin-bottom: 24px; color: var(--airbnb-gray); font-size: 14px;}
+
+@media (max-width: 900px) {
+  .listing-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- RESPONSIVE ADJUSTMENTS --- */
+@media (max-width: 1024px) {
+  .listing-body {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .booking-widget {
+    position: static !important;
+    width: 100% !important;
+    margin-top: 24px;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 768px) {
+  .listing-gallery {
+    height: 300px !important;
+    margin-bottom: 24px;
+  }
+  .listing-header h1 {
+    font-size: 22px;
+  }
+  .amenities-grid {
+    grid-template-columns: 1fr;
+  }
+  .table-cards-section .table-grid,
+  .table-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .restaurant-booking-container {
+    padding: 16px 12px 60px;
+  }
+}

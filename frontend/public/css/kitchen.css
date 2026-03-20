@@ -1,0 +1,116 @@
+/* --- KITCHEN DASHBOARD SPECIFIC STYLES --- */
+
+/* Main Container Alignment */
+.container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Order Card - Inherits from Room Card with Kitchen Tweaks */
+.order-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(197, 160, 89, 0.15);
+    box-shadow: 0 10px 30px rgba(26, 46, 68, 0.05);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+/* Status-Based Borders */
+
+
+.order-card.completed {
+    border-left: 2px solid #27ae60; /* Green for Ready Orders */
+}
+
+/* Itemized Order List */
+.order-items {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    border: 1px solid #eef0f2;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    color: #1A2E44;
+}
+
+.item-row:last-child {
+    margin-bottom: 0;
+}
+
+/* Pricing Section */
+.order-total {
+    border-top: 1px dashed #ddd;
+    margin-top: 10px;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+}
+
+.total-amount {
+    color: #C5A059;
+    font-size: 1.2rem;
+}
+
+/* Kitchen Control Buttons */
+.btn-manage {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* "Complete" Button Style */
+.btn-complete {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-complete:hover {
+    background: #219150;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+}
+
+/* "Print & Free" Button Style */
+.btn-print {
+    background: #1A2E44;
+    color: white;
+}
+
+.btn-print:hover {
+    background: #C5A059;
+    box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+}
+
+/* Responsive Grid Adjustments */
+@media (max-width: 768px) {
+    .room-grid {
+        grid-template-columns: 1fr;
+        padding: 10px 5%;
+    }
+}
+@media (max-width: 768px) {
+    .order-card {
+        padding: 15px;
+    }
+    .total-amount {
+        font-size: 1rem;
+    }
+}

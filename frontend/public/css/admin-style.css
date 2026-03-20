@@ -1,0 +1,69 @@
+/* Admin Portal Specific Styles */
+
+
+/* Override rooms-style.css to make cards clickable for Admin */
+.admin-body .room-card.booked {
+    pointer-events: auto !important;
+}
+
+/* Hide the overlay that blocks clicks on the customer page */
+.admin-body .occupied-overlay {
+    display: none !important;
+}
+
+.staff-badge {
+    background: #C5A059;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-right: 20px;
+}
+
+.status-indicator {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 12px 0;
+}
+
+.status-indicator.occupied { color: #e74c3c; }
+.status-indicator.free { color: #27ae60; }
+
+.guest-details {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.guest-details small {
+    display: block;
+    font-size: 0.6rem;
+    color: #999;
+    margin-bottom: 4px;
+}
+
+.guest-details strong {
+    font-size: 0.8rem;
+    color: #1A2E44;
+    word-break: break-all;
+}
+
+.btn-manage {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.btn-free { background: #e74c3c; color: white; }
+.btn-free:hover { background: #c0392b; }
+.btn-available { background: #eee; color: #bbb; cursor: default; }
