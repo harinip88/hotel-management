@@ -170,6 +170,7 @@ function Rooms() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [userBookedRooms, setUserBookedRooms] = useState({});
   const [bookedRoomsList, setBookedRoomsList] = useState([]);
+  const [showFoodPrompt, setShowFoodPrompt] = useState(true);
 
   useEffect(() => {
     fetchRooms();
@@ -285,15 +286,17 @@ function Rooms() {
 
         const data = await response.json();
         if (!data.success) throw new Error(data.message || "Failed booking");
-      } else {
-        toast.error("Static mock data cannot book into database!");
-        setIsProcessing(false);
-        return;
+        
+        // Save current booking id for combined calculations down the line
+        if (data.booking && data.booking.bookingId) {
+           localStorage.setItem("currentBookingId", data.booking.bookingId);
+        }
       }
 
       setTimeout(() => {
         setIsProcessing(false);
         setBookingStep(4);
+        setShowFoodPrompt(true); // Reset for visual
         toast.success("Booking Confirmed Successfully!");
       }, 1000);
     } catch (e) {
@@ -664,6 +667,31 @@ function Rooms() {
                     Your stay inside {currentRoom.title || "Suite"} is locked
                     in.
                   </p>
+
+                  {showFoodPrompt ? (
+                    <div className="food-prompt-card" style={{ marginTop: "25px", padding: "20px", background: "#f8f9fa", borderRadius: "12px", border: "1px solid #e2e8f0", width: "100%", maxWidth: "450px" }}>
+                       <p style={{ fontWeight: "600", color: "#1a2e44", fontSize: "16px", marginBottom: "15px" }}>Do you want to order food to your suite?</p>
+                       <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+                          <button 
+                            className="btn-reserve" 
+                            style={{ background: "#28a745", padding: "10px 24px" }}
+                            onClick={() => {
+                              // Use the latest booked room data if saved/available
+                              navigate("/restaurant-menu");
+                            }}
+                          >
+                            Yes, Order Food
+                          </button>
+                          <button 
+                            className="btn-reserve" 
+                            style={{ background: "#6c757d", padding: "10px 24px" }}
+                            onClick={() => setShowFoodPrompt(false)}
+                          >
+                            No, Thanks
+                          </button>
+                       </div>
+                    </div>
+                  ) : (
                   <div
                     style={{
                       display: "flex",
@@ -694,6 +722,7 @@ function Rooms() {
                       ✓ Return to Hub
                     </button>
                   </div>
+                  )}
                 </div>
               </div>
             )}

@@ -24,8 +24,8 @@ function CustomerHub() {
 
   return (
     <div className="stripe-wrapper">
-      <div className="brand-overlay">
-        <img src="/image/logooo.png" alt="Nisri Suites" className="hub-logo" />
+      <div className="brand-overlay" onClick={() => navigate("/restaurant-menu")}>
+        <img src="/image/order.png" alt="Order Food" className="hub-logo" />
       </div>
 
       <div className="stripe rooms-stripe" onClick={() => navigate("/rooms")}>

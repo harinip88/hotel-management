@@ -26,15 +26,25 @@ body, html {
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 100;
-    pointer-events: none;
+    cursor: pointer;
     background: var(--white);
-    padding: 20px; /* Balanced padding */
-    border-radius: 50%;
+    padding: 10px; /* reduce padding to zoom more */
+    border-radius: 50%; /* perfect circle */
+    overflow: hidden; /* IMPORTANT: crops extra parts */
     box-shadow: 0 0 40px rgba(0,0,0,0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.brand-overlay:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 0 50px rgba(197, 160, 89, 0.4); /* gold-ish shadow */
 }
 
 .hub-logo {
-    width: 140px; /* Reduced slightly from 160px */
+    width: 180px;   /* zoom in */
+    height: 180px;
+    object-fit: cover;  /* ensures cropping */
+    object-position: center; /* keeps circle centered */
     display: block;
 }
 

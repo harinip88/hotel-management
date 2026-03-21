@@ -13,15 +13,82 @@ function RestaurantMenu() {
   const [orderStep, setOrderStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [tables, setTables] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [locationType, setLocationType] = useState("table");
+  const [selectedLocation, setSelectedLocation] = useState("");
+  const [userBookings, setUserBookings] = useState([]);
+  const [hasBookings, setHasBookings] = useState(true);
+  const [smartInputValue, setSmartInputValue] = useState("");
 
   useEffect(() => {
     fetchMenu();
+    fetchTablesAndRooms();
+    fetchUserBookings();
     // Load cart from localStorage
     const savedCart = localStorage.getItem("restaurantCart");
     if (savedCart) {
       setCart(JSON.parse(savedCart));
     }
   }, []);
+
+  const fetchUserBookings = async () => {
+    const userId = localStorage.getItem("userId");
+    if (!userId || userId === "guest") {
+      setHasBookings(false);
+      return;
+    }
+    
+    try {
+       const tRes = await fetch(`/api/restaurant/bookings/${userId}`);
+       const tData = await tRes.json();
+       const rRes = await fetch(`/api/bookings/${userId}`);
+       const rData = await rRes.json();
+       
+       const tBookings = tData.bookings || [];
+       const rBookings = rData.bookings || [];
+       
+       const allBookings = [...tBookings, ...rBookings];
+       setUserBookings(allBookings);
+       setHasBookings(allBookings.length > 0);
+    } catch (err) {
+       console.error("Error fetching user bookings:", err);
+    }
+  };
+
+  const fetchTablesAndRooms = async () => {
+    try {
+      const tRes = await fetch("/api/tables");
+      const tData = await tRes.json();
+      if (tData.success) setTables(tData.tables);
+
+      const rRes = await fetch("/api/rooms");
+      const rData = await rRes.json();
+      if (rData.success) setRooms(rData.rooms);
+    } catch (err) {
+      console.error("Error fetching tables/rooms:", err);
+    }
+  };
+
+  const handleSmartInputChange = (e) => {
+    const val = e.target.value;
+    setSmartInputValue(val);
+
+    const lowerVal = val.toLowerCase();
+    if (lowerVal.includes("my room") || lowerVal.includes("my table") || lowerVal.includes("room 101")) {
+      const activeBooking = userBookings.find(b => b.status === "confirmed");
+      if (activeBooking) {
+         const number = activeBooking.tableNumber || activeBooking.roomId;
+         if (number) {
+            setSmartInputValue(String(number));
+            setSelectedLocation(String(number));
+            toast.success(`Smart filled to your booking #${number}`);
+         }
+      }
+    } else {
+      setSelectedLocation(val);
+    }
+  };
 
   const fetchMenu = async () => {
     setIsLoading(true);
@@ -53,6 +120,7 @@ function RestaurantMenu() {
       setCart([...cart, { ...item, quantity: 1 }]);
       toast.success("Added to cart");
     }
+    setShowCart(true);
   };
 
   const updateQuantity = (itemId, newQuantity) => {
@@ -78,16 +146,27 @@ function RestaurantMenu() {
   const taxAmount = Math.floor(subtotal * 0.05); // 5% tax
   const totalAmount = subtotal + taxAmount;
 
+  const currentId = localStorage.getItem("currentBookingId");
+  const activeB = userBookings.find(b => b.bookingId === currentId || b._id === currentId);
+  const bookingCost = activeB ? (activeB.slotPrice || activeB.totalAmount || activeB.price || 0) : 0;
+  const grandTotal = totalAmount + bookingCost;
+
   const handleCheckout = () => {
     if (cart.length === 0) {
       toast.error("Please add items to your order");
       return;
     }
     setOrderStep(2);
-    setShowCart(false);
   };
 
   const handleConfirmOrder = () => {
+    // Always require the user to explicitly pick a service destination
+    if (!selectedLocation || String(selectedLocation).trim() === "") {
+      toast.error("Please select a Table or Room to serve your order");
+      return;
+    }
+    // Set the booking id based on manually selected location
+    localStorage.setItem("currentBookingId", `${locationType.toUpperCase()}-${selectedLocation}`);
     setOrderStep(3);
   };
 
@@ -105,12 +184,15 @@ function RestaurantMenu() {
         body: JSON.stringify({
           bookingId,
           userId,
-          items: cart,
+          items: cart.map(item => ({ ...item, subtotal: item.price * item.quantity })),
           subtotal,
         }),
       });
 
       const orderData = await orderResponse.json();
+      if (!orderData.success) {
+        throw new Error(orderData.message || "Failed to create order in database");
+      }
 
       // Simulate payment processing
       setTimeout(async () => {
@@ -319,18 +401,83 @@ function RestaurantMenu() {
 
                 <div className="order-summary">
                   <div className="summary-line">
-                    <span>Subtotal</span>
+                    <span>Food Subtotal</span>
                     <span>₹{subtotal}</span>
                   </div>
                   <div className="summary-line">
-                    <span>Tax (5%)</span>
+                    <span>Food Tax (5%)</span>
                     <span>₹{taxAmount}</span>
                   </div>
-                  <div className="summary-line total">
-                    <span>Total Amount</span>
-                    <span>₹{totalAmount}</span>
+                  {activeB && (
+                    <div className="summary-line">
+                       <span>{activeB.tableNumber ? 'Table booking Fee' : 'Room Rate Fee'}</span>
+                       <span>₹{bookingCost}</span>
+                    </div>
+                  )}
+                  <div className="summary-line total" style={{ borderTop: "2px solid #333", paddingTop: "10px", marginTop: "10px" }}>
+                    <span>Grand Total</span>
+                    <span style={{ fontSize: "1.2rem", color: "#B08D57" }}>₹{grandTotal}</span>
                   </div>
                 </div>
+
+                  <div className="location-selection" style={{ marginTop: "20px", padding: "15px", background: "#f9f9f9", borderRadius: "10px", border: "1px solid #eee" }}>
+                    {!hasBookings ? (
+                      <div className="no-bookings-overlay" style={{ textAlign: "center", padding: "10px 0" }}>
+                         <p style={{ color: "#d32f2f", fontWeight: "bold", fontSize: "15px", marginBottom: "12px" }}>⚠️ Please book a room or table before ordering food.</p>
+                         <button 
+                            className="btn-primary" 
+                            style={{ padding: "10px 20px", width: "auto" }}
+                            onClick={() => navigate("/customer-hub")}
+                         >
+                            Go to Booking
+                         </button>
+                      </div>
+                    ) : ( 
+                     <>
+                      <h3 style={{ fontSize: "16px", marginBottom: "10px", color: "#333" }}>Where should we serve your order?</h3>
+                    <div className="location-type-select" style={{ marginBottom: "12px" }}>
+                      <label style={{ fontSize: "13px", fontWeight: "600", color: "#555", display: "block", marginBottom: "6px" }}>Service Destination:</label>
+                      <select 
+                        value={locationType} 
+                        onChange={(e) => { setLocationType(e.target.value); setSmartInputValue(""); setSelectedLocation(""); }}
+                        style={{ width: "100%", padding: "11px", borderRadius: "6px", border: "1px solid #ddd", fontSize: "14px", background: "white", cursor: "pointer" }}
+                      >
+                        <option value="table">Table</option>
+                        <option value="room">Room</option>
+                      </select>
+                    </div>
+
+                      <div style={{ position: "relative", marginBottom: "10px" }}>
+                        <input 
+                           type="text" 
+                           placeholder={locationType === "table" ? 'Enter Table # (Try typing "my table")' : 'Enter Room # (Try typing "my room")'}
+                           value={smartInputValue}
+                           onChange={handleSmartInputChange}
+                           style={{ width: "100%", padding: "10px 12px", borderRadius: "6px", border: "1px solid #ddd", fontSize: "14px", boxSizing: "border-box" }}
+                        />
+                      </div>
+
+                      <p style={{ margin: "5px 0", fontSize: "11px", color: "#666" }}>Or select from direct active setups below:</p>
+                      
+                      <select 
+                        value={selectedLocation} 
+                        onChange={(e) => { setSelectedLocation(e.target.value); setSmartInputValue(e.target.value); }}
+                        style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd", fontSize: "14px" }}
+                      >
+                        <option value="">-- Select {locationType === "table" ? "Table" : "Room"} --</option>
+                        {locationType === "table" ? (
+                          tables.map(t => (
+                            <option key={t._id} value={t.tableNumber}>Table #{t.tableNumber} - {t.title}</option>
+                          ))
+                        ) : (
+                          rooms.map(r => (
+                            <option key={r._id} value={r.roomNumber}>Room #{r.roomNumber} ({r.category})</option>
+                          ))
+                        )}
+                      </select>
+                     </>
+                    )}
+                  </div>
 
                 <div className="order-notes">
                   <p>
@@ -373,10 +520,16 @@ function RestaurantMenu() {
                     <span>Tax</span>
                     <span>₹{taxAmount}</span>
                   </div>
-                  <div className="divider"></div>
+                  {activeB && (
+                    <div className="summary-item">
+                       <span>{activeB.tableNumber ? 'Table Fee' : 'Room Rate'}</span>
+                       <span>₹{bookingCost}</span>
+                    </div>
+                  )}
+                  <div className="divider" style={{ margin: "10px 0", borderTop: "1px dashed #ddd" }}></div>
                   <div className="summary-item total">
-                    <span>Total</span>
-                    <span className="amount">₹{totalAmount}</span>
+                    <span>Grand Total</span>
+                    <span className="amount" style={{ fontSize: "1.25rem", color: "#d97706" }}>₹{grandTotal}</span>
                   </div>
                 </div>
 
@@ -416,7 +569,7 @@ function RestaurantMenu() {
                     onClick={handlePayment}
                     disabled={isProcessing}
                   >
-                    {isProcessing ? "Processing..." : `Pay ₹${totalAmount}`}
+                    {isProcessing ? "Processing..." : `Pay ₹${grandTotal}`}
                   </button>
                 </div>
               </div>
@@ -448,17 +601,47 @@ function RestaurantMenu() {
 
                 <div className="order-confirmation">
                   <div className="confirm-detail">
-                    <span className="label">Total Items</span>
-                    <span className="value">{cart.length}</span>
+                    <span className="label">Location</span>
+                    <span className="value" style={{ fontWeight: "700", color: "#B08D57" }}>
+                       {selectedLocation ? `${locationType === "room" ? "Room" : "Table"} #${selectedLocation}` : localStorage.getItem("currentBookingId") || "Assigned"}
+                    </span>
                   </div>
                   <div className="confirm-detail">
-                    <span className="label">Total Amount</span>
+                    <span className="label">Estimated Delivery</span>
+                    <span className="value">20-30 mins</span>
+                  </div>
+                  <div className="confirm-detail">
+                    <span className="label">Food Bill</span>
                     <span className="value">₹{totalAmount}</span>
                   </div>
-                  <div className="confirm-detail">
-                    <span className="label">Estimated Time</span>
-                    <span className="value">15-20 mins</span>
-                  </div>
+                  {(() => {
+                     const currentId = localStorage.getItem("currentBookingId");
+                     const activeB = userBookings.find(b => b.bookingId === currentId || b._id === currentId);
+                     
+                     if (activeB) {
+                       const nights = activeB.checkInDate && activeB.checkOutDate 
+                         ? Math.max(1, Math.floor((new Date(activeB.checkOutDate) - new Date(activeB.checkInDate)) / (1000 * 60 * 60 * 24))) 
+                         : 1;
+                       const bookingCost = activeB.totalAmount || (nights * (activeB.price || 500)); 
+                       
+                       return (
+                        <div className="confirm-detail" style={{ borderTop: "1px dashed #ddd", paddingTop: "10px", marginTop: "5px" }}>
+                          <span className="label" style={{ fontWeight: "bold" }}>Combined Bill</span>
+                          <span className="value" style={{ fontWeight: "bold", fontSize: "16px", color: "#B08D57" }}>₹{totalAmount + bookingCost}</span>
+                        </div>
+                       )
+                     }
+                  })()}
+                </div>
+
+                <div className="ordered-items-success" style={{ padding: "15px", background: "#fcfcfc", borderRadius: "8px", border: "1px solid #f1f1f1", marginTop: "20px", marginBottom: "20px" }}>
+                   <p style={{ margin: "0 0 8px", fontWeight: "600", fontSize: "13px", color: "#555" }}>Ordered Items:</p>
+                   {cart.map(item => (
+                     <div key={item._id} style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#444", marginBottom: "4px" }}>
+                        <span>{item.name} x {item.quantity}</span>
+                        <span>₹{item.price * item.quantity}</span>
+                     </div>
+                   ))}
                 </div>
 
                 <div className="next-action">

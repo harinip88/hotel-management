@@ -10,12 +10,10 @@ import CustomerProfile from "./pages/CustomerProfile";
 import BookingStatus from "./pages/BookingStatus";
 import Rooms from "./pages/Rooms";
 import Tables from "./pages/Tables";
-import Menu from "./pages/Menu";
 import Kitchen from "./pages/Kitchen";
 import Admin from "./pages/Admin";
 import AdminRestaurant from "./pages/AdminRestaurant";
 import RestaurantMenu from "./pages/RestaurantMenu";
-
 function App() {
   return (
     <BrowserRouter>
@@ -40,7 +38,6 @@ function App() {
         <Route path="/booking-status" element={<BookingStatus />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/tables" element={<Tables />} />
-        <Route path="/menu" element={<Menu />} />
         <Route path="/kitchen" element={<Kitchen />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/restaurant" element={<AdminRestaurant />} />

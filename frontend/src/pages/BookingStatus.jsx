@@ -60,7 +60,7 @@ const BookingStatus = () => {
         setTableBookings(tableData.bookings);
       }
 
-      const ordersRes = await fetch("/api/orders");
+      const ordersRes = await fetch(`/api/restaurant/orders/user/${userId}`);
       const ordersData = await ordersRes.json();
       if (ordersData.orders) {
         // Appends initial simulated time setup remaining
@@ -81,7 +81,7 @@ const BookingStatus = () => {
 
   const cancelFoodOrder = async (orderId) => {
     try {
-      const res = await fetch("/api/orders/cancel", {
+      const res = await fetch("/api/restaurant/orders/cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: orderId }),

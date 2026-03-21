@@ -21,7 +21,7 @@ function Kitchen() {
 
     const fetchOrders = async () => {
       try {
-        const response = await fetch('/api/orders');
+        const response = await fetch('/api/admin/restaurant/orders');
         if(response.ok) {
           const data = await response.json();
           setGlobalOrders(data.orders || []);
@@ -44,12 +44,11 @@ function Kitchen() {
 
   const removeOrder = async (orderId) => {
     try {
-      await fetch('/api/orders/complete', {
+      await fetch(`/api/restaurant/orders/${orderId}/pay`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: orderId })
       });
-      setGlobalOrders(prev => prev.filter(o => o.id !== orderId));
+      setGlobalOrders(prev => prev.filter(o => o.orderId !== orderId));
     } catch(err) {
       console.error(err);
       toast.error('Failed to complete order');
@@ -57,7 +56,7 @@ function Kitchen() {
   };
 
   const handlePrint = (orderId) => {
-    const order = globalOrders.find(o => o.id === orderId);
+    const order = globalOrders.find(o => o.orderId === orderId);
     if(order) {
       setPrintOrder(order);
       setTimeout(() => {
@@ -110,10 +109,10 @@ function Kitchen() {
           globalOrders.map((order) => {
             const total = order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
             return (
-              <article key={order.id} className="order-card pending">
-                  <div className="suite-badge">Table {order.table}</div>
+              <article key={order.orderId} className="order-card pending">
+                  <div className="suite-badge">Order: {order.bookingId}</div>
                   <div className="order-content" style={{padding: '20px'}}>
-                      <small>Order Time: {order.time}</small>
+                      <small>Order Time: {new Date(order.createdAt).toLocaleTimeString()}</small>
                       <div className="order-items">
                           {order.items.map((item, idx) => (
                               <div key={idx} className="item-row" style={{display: 'flex', justifyContent: 'space-between', margin: '5px 0'}}>
@@ -127,8 +126,8 @@ function Kitchen() {
                           </div>
                       </div>
                       <div style={{display: 'flex', gap: '10px', marginTop: '45px'}}>
-                          <button className="btn-manage btn-complete" onClick={() => removeOrder(order.id)} style={{flex: 1, background: '#27ae60', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: 'pointer'}}>Complete</button>
-                          <button className="btn-manage" onClick={() => handlePrint(order.id)} style={{flex: 1, background: '#1A2E44', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: 'pointer'}}>Print Bill</button>
+                          <button className="btn-manage btn-complete" onClick={() => removeOrder(order.orderId)} style={{flex: 1, background: '#27ae60', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: 'pointer'}}>Complete</button>
+                          <button className="btn-manage" onClick={() => handlePrint(order.orderId)} style={{flex: 1, background: '#1A2E44', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: 'pointer'}}>Print Bill</button>
                       </div>
                   </div>
               </article>
@@ -142,8 +141,8 @@ function Kitchen() {
           <div style={{textAlign: 'center', fontFamily: "'Lato', sans-serif", border: '1px solid #eee', padding: '30px', width: '300px', margin: 'auto'}}>
               <h2 style={{fontFamily: "'Playfair Display'", marginBottom: '5px'}}>NISRI BITES</h2>
               <hr/>
-              <p><strong>Table: {printOrder.table}</strong></p>
-              <p style={{fontSize: '0.7rem'}}>Time: {printOrder.time}</p>
+              <p><strong>Order Ref: {printOrder.bookingId}</strong></p>
+              <p style={{fontSize: '0.7rem'}}>Time: {new Date(printOrder.createdAt).toLocaleTimeString()}</p>
               <hr/>
               <div style={{textAlign: 'left', fontSize: '0.9rem'}}>
                   {printOrder.items.map((item, idx) => (

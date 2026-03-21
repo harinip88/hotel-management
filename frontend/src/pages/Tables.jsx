@@ -20,8 +20,12 @@ function Tables() {
   const [selectedTable, setSelectedTable] = useState(null);
   const [specialRequests, setSpecialRequests] = useState("");
   const [bookingId, setBookingId] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [paymentMethod, setPaymentMethod] = useState("Card");
   const [capacityFilter, setCapacityFilter] = useState("all");
+  const [showFoodPrompt, setShowFoodPrompt] = useState(true);
+
+  // Derived — table price from DB (set by admin)
+  const tablePrice = selectedTable?.price || 0;
 
   // Fetch tables on mount
   useEffect(() => {
@@ -132,14 +136,30 @@ function Tables() {
           bookingTime,
           persons: parseInt(persons),
           specialRequests,
+          slotPrice: tablePrice,
         }),
       });
 
       const data = await response.json();
       if (data.success) {
-        setBookingId(data.booking.bookingId);
-        setBookingStep(3);
+        const confirmedBookingId = data.booking.bookingId;
+        setBookingId(confirmedBookingId);
+        
+        // Save full booking context (table price from DB) to localStorage
+        localStorage.setItem("currentBookingId", confirmedBookingId);
+        localStorage.setItem("bookingType", "table");
+        localStorage.setItem("bookedTableNumber", String(selectedTable?.tableNumber || ""));
+        localStorage.setItem("bookedTablePrice", String(tablePrice));
+        localStorage.removeItem("bookedSlot");
+        localStorage.setItem("bookingDate", bookingDate);
+        localStorage.setItem("bookingTime", bookingTime);
+        localStorage.setItem("bookingPersons", persons);
+
+        setBookingStep(4);
+        setShowFoodPrompt(true);
         toast.success("Table booking confirmed!");
+      } else {
+        toast.error(data.message || "Booking failed");
       }
     } catch (err) {
       console.error("Error booking table:", err);
@@ -149,21 +169,7 @@ function Tables() {
     }
   };
 
-  const handlePayment = async () => {
-    if (!paymentMethod) {
-      toast.error("Please select a payment method");
-      return;
-    }
 
-    setIsProcessing(true);
-    toast.loading("Processing payment...", { duration: 2500 });
-
-    setTimeout(() => {
-      setIsProcessing(false);
-      setBookingStep(4);
-      toast.success("✓ Payment successful! Table confirmed.");
-    }, 2500);
-  };
 
   const handleProceedToMenu = () => {
     localStorage.setItem("currentBookingId", bookingId);
@@ -415,12 +421,17 @@ function Tables() {
                 <div className="listing-sidebar">
                   <div className="booking-widget">
                     <div className="widget-header">
-                      <span className="price">
-                        ₹
-                        {(selectedTable?.price || 500) *
-                          (parseInt(persons) || 1)}
-                      </span>{" "}
-                      <span className="price-label">booking fee</span>
+                      {selectedTable && selectedTable.price > 0 ? (
+                        <>
+                          <span className="price">₹{selectedTable.price}</span>{" "}
+                          <span className="price-label">booking fee</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="price" style={{ fontSize: "15px", color: "#aaa" }}>Select a table</span>{" "}
+                          <span className="price-label">to see price</span>
+                        </>
+                      )}
                     </div>
 
                     <div className="widget-form">
@@ -559,7 +570,7 @@ function Tables() {
                       >
                         <button
                           className={`btn-primary btn-reserve ${!selectedTable ? "disabled" : ""}`}
-                          onClick={handleProceedToMenu}
+                          onClick={handleProceedToBooking}
                           disabled={!selectedTable}
                           style={{
                             marginLeft: "5px",
@@ -599,6 +610,12 @@ function Tables() {
                   <span className="label">Table:</span>
                   <span className="value">#{selectedTable?.tableNumber}</span>
                 </div>
+                <div className="detail-row" style={{ borderTop: "1px dashed #e2e8f0", paddingTop: "10px", marginTop: "8px" }}>
+                  <span className="label" style={{ fontWeight: "700" }}>Booking Fee:</span>
+                  <span className="value" style={{ fontWeight: "700", color: "#B08D57", fontSize: "18px" }}>
+                    {tablePrice > 0 ? `₹${tablePrice}` : "Free"}
+                  </span>
+                </div>
               </div>
               <div className="total-section">
                 <p className="info-text">
@@ -607,98 +624,181 @@ function Tables() {
                 </p>
               </div>
               <div className="button-group">
-                <button
-                  className="btn-secondary"
-                  onClick={() => setBookingStep(1)}
-                >
-                  Back
-                </button>
-                <button
-                  className="btn-primary"
-                  onClick={handleConfirmBooking}
-                  disabled={isProcessing}
-                >
-                  {isProcessing ? "Confirming..." : "Proceed to Payment"}
+                <button className="btn-secondary" onClick={() => setBookingStep(1)}>Back</button>
+                <button className="btn-primary" onClick={() => setBookingStep(3)}>
+                  Continue to Payment
                 </button>
               </div>
             </div>
           )}
 
-          {/* Step 3: Payment */}
+          {/* Step 3: Dummy Payment */}
           {bookingStep === 3 && (
-            <div className="payment-card">
-              <h2>💳 Secure Payment</h2>
-              <div className="booking-summary">
-                <div className="summary-item">
-                  <span>Reservation Fee</span>
-                  <span>₹500</span>
+            <div className="checkout-viewport" style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "60px 20px" }}>
+              <div className="checkout-card" style={{ maxWidth: "500px" }}>
+                <h2>Simulate Payment</h2>
+
+                <div className="booking-summary" style={{ marginBottom: "20px", background: "#f8f9fa", borderRadius: "10px", padding: "16px", border: "1px solid #e2e8f0" }}>
+                  <div className="summary-item" style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                    <span>Table #{selectedTable?.tableNumber}</span>
+                    <span style={{ color: "#64748b", fontSize: "13px" }}>{bookingDate} {bookingTime}</span>
+                  </div>
+                  <div className="summary-item" style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                    <span>Guests</span>
+                    <span>{persons}</span>
+                  </div>
+                  <div className="summary-item" style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                    <span>Table Booking Fee</span>
+                    <span>₹{tablePrice}</span>
+                  </div>
+                  <hr style={{ margin: "10px 0", borderColor: "#e2e8f0" }} />
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "700" }}>
+                    <span>Total Payable</span>
+                    <span style={{ color: "#B08D57", fontSize: "18px" }}>₹{tablePrice}</span>
+                  </div>
                 </div>
-                <div className="summary-item">
-                  <span>Tax (18%)</span>
-                  <span>₹90</span>
+
+                <div className="payment-modes">
+                  <label className="pay-opt">
+                    <input
+                      type="radio"
+                      name="p"
+                      value="Card"
+                      checked={paymentMethod === "Card"}
+                      onChange={() => setPaymentMethod("Card")}
+                    />{" "}
+                    Debit / Credit Card
+                  </label>
+                  <label className="pay-opt">
+                    <input
+                      type="radio"
+                      name="p"
+                      value="UPI"
+                      checked={paymentMethod === "UPI"}
+                      onChange={() => setPaymentMethod("UPI")}
+                    />{" "}
+                    UPI / GPay
+                  </label>
+                  <label className="pay-opt">
+                    <input
+                      type="radio"
+                      name="p"
+                      value="Cash"
+                      checked={paymentMethod === "Cash"}
+                      onChange={() => setPaymentMethod("Cash")}
+                    />{" "}
+                    Cash at Table
+                  </label>
                 </div>
-                <hr />
-                <div className="summary-total">
-                  <span>Total Amount</span>
-                  <span>₹590</span>
+
+                <div style={{ display: "flex", gap: "12px", marginTop: "20px" }}>
+                  <button className="btn-secondary" onClick={() => setBookingStep(2)} disabled={isProcessing}>Back</button>
+                  <button
+                    className="btn-reserve"
+                    onClick={handleConfirmBooking}
+                    disabled={isProcessing}
+                    style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center" }}
+                  >
+                    {isProcessing ? <div className="spinner"></div> : `Pay ₹${tablePrice}`}
+                  </button>
                 </div>
               </div>
-
-              <div className="payment-options">
-                <label className="pay-option">
-                  <input
-                    type="radio"
-                    value="card"
-                    checked={paymentMethod === "card"}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                  />
-                  <span>Card Payment</span>
-                </label>
-                <label className="pay-option">
-                  <input
-                    type="radio"
-                    value="upi"
-                    checked={paymentMethod === "upi"}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                  />
-                  <span>UPI / GPay</span>
-                </label>
-              </div>
-
-              <button
-                className="btn-primary btn-full"
-                onClick={handlePayment}
-                disabled={isProcessing}
-              >
-                {isProcessing ? "Processing..." : "Pay ₹590"}
-              </button>
             </div>
           )}
+
 
           {/* Step 4: Success */}
           {bookingStep === 4 && (
-            <div className="success-card">
-              <div className="success-icon">✅</div>
-              <h2>Reservation Confirmed!</h2>
-              <p className="success-msg">
-                Your table sets successfully coordinate. ID: {bookingId}
-              </p>
-              <div className="confirmation-summary">
-                <div>
-                  📌 Table #{selectedTable?.tableNumber} • Date: {bookingDate}
-                </div>
-                <div>Guests: {persons}</div>
-              </div>
-              <div className="button-group">
-                <button
-                  className="btn-secondary"
-                  onClick={handleBookAnotherTable}
-                >
-                  Book Another
-                </button>
-                <button className="btn-primary" onClick={handleProceedToMenu}>
-                  Order Food Now →
-                </button>
+            <div className="checkout-viewport" style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "60px 20px" }}>
+              <div className="success-banner">
+                <span className="success-icon">
+                  <svg
+                    width="48"
+                    height="48"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#28a745"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </span>
+                <h2>Booking Confirmed!</h2>
+                <p>
+                  Your table #{selectedTable?.tableNumber} is locked in.
+                </p>
+
+                {showFoodPrompt ? (
+                  <div className="food-prompt-card" style={{ marginTop: "25px", padding: "20px", background: "#f8f9fa", borderRadius: "12px", border: "1px solid #e2e8f0", width: "100%", maxWidth: "450px" }}>
+                     <p style={{ fontWeight: "600", color: "#1a2e44", fontSize: "16px", marginBottom: "15px" }}>Do you want to order food to your table?</p>
+                     <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+                        <button 
+                          className="btn-reserve" 
+                          style={{ background: "#28a745", padding: "10px 24px" }}
+                          onClick={handleProceedToMenu}
+                        >
+                          Yes, Order Food
+                        </button>
+                        <button 
+                          className="btn-reserve" 
+                          style={{ background: "#6c757d", padding: "10px 24px" }}
+                          onClick={() => setShowFoodPrompt(false)}
+                        >
+                          No, Thanks
+                        </button>
+                     </div>
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "15px",
+                      marginTop: "20px",
+                      justifyContent: "center",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <button
+                      onClick={() => navigate("/customer-hub")}
+                      style={{
+                        background: "#1a2e44",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "8px",
+                        padding: "11px 24px",
+                        fontWeight: "700",
+                        fontSize: "14px",
+                        cursor: "pointer",
+                        transition: "background 0.2s",
+                      }}
+                      onMouseEnter={e => e.target.style.background = "#22395a"}
+                      onMouseLeave={e => e.target.style.background = "#1a2e44"}
+                    >
+                      Go to Dashboard
+                    </button>
+                    <button
+                      onClick={handleBookAnotherTable}
+                      style={{
+                        background: "#B08D57",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "8px",
+                        padding: "11px 24px",
+                        fontWeight: "700",
+                        fontSize: "14px",
+                        cursor: "pointer",
+                        transition: "background 0.2s",
+                      }}
+                      onMouseEnter={e => e.target.style.background = "#c9a567"}
+                      onMouseLeave={e => e.target.style.background = "#B08D57"}
+                    >
+                      Book Another Table
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
