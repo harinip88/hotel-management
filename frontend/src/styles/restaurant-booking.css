@@ -647,42 +647,176 @@
 .success-icon { font-size: 48px; margin-bottom: 16px; }
 .confirmation-summary { margin-bottom: 24px; color: var(--airbnb-gray); font-size: 14px;}
 
-@media (max-width: 900px) {
-  .listing-body {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* --- RESPONSIVE ADJUSTMENTS --- */
+/* ============================================================
+   RESPONSIVE: Large tablet (≤ 1024px)
+   ============================================================ */
 @media (max-width: 1024px) {
   .listing-body {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 32px;
   }
+
+  .listing-sidebar {
+    width: 100%;
+  }
+
   .booking-widget {
     position: static !important;
     width: 100% !important;
-    margin-top: 24px;
+    margin-top: 0;
     box-sizing: border-box;
+  }
+
+  .restaurant-booking-container {
+    padding: 20px 24px 80px;
+  }
+
+  .confirmation-card,
+  .payment-card,
+  .success-card {
+    margin: 30px auto;
   }
 }
 
+/* ============================================================
+   RESPONSIVE: Tablet (≤ 768px)
+   ============================================================ */
 @media (max-width: 768px) {
   .listing-gallery {
-    height: 300px !important;
-    margin-bottom: 24px;
+    height: 260px !important;
+    margin-bottom: 20px;
   }
+
   .listing-header h1 {
-    font-size: 22px;
+    font-size: 20px;
   }
+
+  .listing-info {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+  }
+
   .amenities-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
-  .table-cards-section .table-grid,
-  .table-grid {
+
+  .restaurant-booking-container {
+    padding: 14px 14px 60px;
+  }
+
+  /* Confirmation & payment cards */
+  .confirmation-card,
+  .payment-card,
+  .success-card {
+    padding: 22px 18px;
+    margin: 20px auto;
+  }
+
+  .button-group {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .input-row {
+    grid-template-columns: 1fr;
+  }
+
+  .input-block:first-child {
+    border-right: none;
+    border-bottom: 1px solid #b0b0b0;
+  }
+
+  /* Checkout viewport */
+  .checkout-viewport {
+    padding: 24px 12px !important;
+  }
+
+  .checkout-card {
+    padding: 22px 16px !important;
+    max-width: 100% !important;
+  }
+
+  /* Success banner */
+  .success-banner {
+    padding: 28px 16px;
+    text-align: center;
+  }
+
+  /* Table cards grid */
+  .table-cards-section > div {
     grid-template-columns: 1fr !important;
   }
-  .restaurant-booking-container {
-    padding: 16px 12px 60px;
+
+  /* Listing body */
+  .listing-body {
+    gap: 24px;
+  }
+
+  .host-info h2 {
+    font-size: 18px;
   }
 }
+
+/* ============================================================
+   RESPONSIVE: Mobile (≤ 480px)
+   ============================================================ */
+@media (max-width: 480px) {
+  .listing-gallery {
+    height: 210px !important;
+  }
+
+  .listing-header h1 {
+    font-size: 18px;
+  }
+
+  .restaurant-booking-container {
+    padding: 10px 10px 50px;
+  }
+
+  .booking-widget {
+    padding: 16px;
+  }
+
+  .widget-header .price {
+    font-size: 18px;
+  }
+
+  .confirmation-card,
+  .payment-card,
+  .success-card {
+    padding: 18px 14px;
+  }
+
+  /* QR code box */
+  .checkout-card canvas {
+    width: 160px !important;
+    height: 160px !important;
+  }
+
+  .detail-row,
+  .summary-item {
+    font-size: 13px;
+  }
+
+  .food-prompt-card {
+    padding: 14px !important;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE: Extra Small (≤ 360px)
+   ============================================================ */
+@media (max-width: 360px) {
+  .listing-gallery { height: 180px !important; }
+  .listing-header h1 { font-size: 16px; }
+  .checkout-card canvas { width: 130px !important; height: 130px !important; }
+}
+

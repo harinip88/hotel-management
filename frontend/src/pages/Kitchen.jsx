@@ -42,16 +42,28 @@ function Kitchen() {
     }
   }, [navigate]);
 
+  const [processingIds, setProcessingIds] = useState(new Set());
+
   const removeOrder = async (orderId) => {
+    if (processingIds.has(orderId)) return; // prevent double-click
+    setProcessingIds(prev => new Set(prev).add(orderId));
     try {
-      await fetch(`/api/restaurant/orders/${orderId}/pay`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+      const res = await fetch(`/api/restaurant/orders/${orderId}/pay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
       });
-      setGlobalOrders(prev => prev.filter(o => o.orderId !== orderId));
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setGlobalOrders(prev => prev.filter(o => o.orderId !== orderId));
+        toast.success('Order marked as complete!');
+      } else {
+        toast.error(data.message || 'Failed to complete order');
+      }
     } catch(err) {
       console.error(err);
-      toast.error('Failed to complete order');
+      toast.error('Network error — please try again');
+    } finally {
+      setProcessingIds(prev => { const s = new Set(prev); s.delete(orderId); return s; });
     }
   };
 
@@ -126,7 +138,14 @@ function Kitchen() {
                           </div>
                       </div>
                       <div style={{display: 'flex', gap: '10px', marginTop: '45px'}}>
-                          <button className="btn-manage btn-complete" onClick={() => removeOrder(order.orderId)} style={{flex: 1, background: '#27ae60', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: 'pointer'}}>Complete</button>
+                          <button
+                            className="btn-manage btn-complete"
+                            onClick={() => removeOrder(order.orderId)}
+                            disabled={processingIds.has(order.orderId)}
+                            style={{flex: 1, background: processingIds.has(order.orderId) ? '#95a5a6' : '#27ae60', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: processingIds.has(order.orderId) ? 'not-allowed' : 'pointer', transition: 'background 0.2s'}}
+                          >
+                            {processingIds.has(order.orderId) ? 'Processing…' : 'Complete'}
+                          </button>
                           <button className="btn-manage" onClick={() => handlePrint(order.orderId)} style={{flex: 1, background: '#1A2E44', color: 'white', border: 'none', borderRadius: '8px', padding: '10px', cursor: 'pointer'}}>Print Bill</button>
                       </div>
                   </div>

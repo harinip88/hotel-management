@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Navbar from "../components/Navbar";
 import "../styles/restaurant-booking.css";
+import { QRCodeCanvas } from "qrcode.react";
 
 function Tables() {
   const navigate = useNavigate();
@@ -632,11 +633,11 @@ function Tables() {
             </div>
           )}
 
-          {/* Step 3: Dummy Payment */}
+          {/* Step 3: UPI QR Payment */}
           {bookingStep === 3 && (
             <div className="checkout-viewport" style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "60px 20px" }}>
               <div className="checkout-card" style={{ maxWidth: "500px" }}>
-                <h2>Simulate Payment</h2>
+                <h2>Scan & Pay via UPI</h2>
 
                 <div className="booking-summary" style={{ marginBottom: "20px", background: "#f8f9fa", borderRadius: "10px", padding: "16px", border: "1px solid #e2e8f0" }}>
                   <div className="summary-item" style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
@@ -658,37 +659,17 @@ function Tables() {
                   </div>
                 </div>
 
-                <div className="payment-modes">
-                  <label className="pay-opt">
-                    <input
-                      type="radio"
-                      name="p"
-                      value="Card"
-                      checked={paymentMethod === "Card"}
-                      onChange={() => setPaymentMethod("Card")}
-                    />{" "}
-                    Debit / Credit Card
-                  </label>
-                  <label className="pay-opt">
-                    <input
-                      type="radio"
-                      name="p"
-                      value="UPI"
-                      checked={paymentMethod === "UPI"}
-                      onChange={() => setPaymentMethod("UPI")}
-                    />{" "}
-                    UPI / GPay
-                  </label>
-                  <label className="pay-opt">
-                    <input
-                      type="radio"
-                      name="p"
-                      value="Cash"
-                      checked={paymentMethod === "Cash"}
-                      onChange={() => setPaymentMethod("Cash")}
-                    />{" "}
-                    Cash at Table
-                  </label>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", padding: "20px", background: "white", borderRadius: "12px", border: "2px solid #e2e8f0" }}>
+                  <p style={{ margin: 0, fontWeight: "600", color: "#1a2e44", fontSize: "14px" }}>Scan QR to pay ₹{tablePrice}</p>
+                  <QRCodeCanvas
+                    value={`upi://pay?pa=merchant@upi&pn=NisriSuites&am=${tablePrice}&cu=INR&tn=TableBooking-${selectedTable?.tableNumber}`}
+                    size={200}
+                    bgColor="#ffffff"
+                    fgColor="#1a2e44"
+                    level="H"
+                    style={{ borderRadius: "8px", padding: "8px", border: "1px solid #e2e8f0" }}
+                  />
+                  <p style={{ fontSize: "12px", color: "#718096", margin: 0 }}>Use any UPI app (GPay, PhonePe, Paytm) to scan</p>
                 </div>
 
                 <div style={{ display: "flex", gap: "12px", marginTop: "20px" }}>
@@ -697,9 +678,9 @@ function Tables() {
                     className="btn-reserve"
                     onClick={handleConfirmBooking}
                     disabled={isProcessing}
-                    style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center" }}
+                    style={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center", background: "#28a745" }}
                   >
-                    {isProcessing ? <div className="spinner"></div> : `Pay ₹${tablePrice}`}
+                    {isProcessing ? <div className="spinner"></div> : "✓ Done — Payment Done"}
                   </button>
                 </div>
               </div>

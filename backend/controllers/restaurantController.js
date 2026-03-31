@@ -517,59 +517,77 @@ exports.post_api_restaurant_orders_cancel = async (req, res) => {
 };
 
 exports.post_api_restaurant_orders_orderId_pay = async (req, res) => {
-  const {
-    paymentMethod
-  } = req.body;
+  const { paymentMethod } = req.body;
   try {
-    // orderId param may be the string orderId field ("ORD-...") or a MongoDB _id
-    const {
-      orderId
-    } = req.params;
+    const { orderId } = req.params;
     const isMongoId = mongoose.Types.ObjectId.isValid(orderId);
-    const filter = isMongoId ? {
-      _id: orderId
-    } : {
-      orderId
-    };
-    const order = await RestaurantOrder.findOneAndUpdate(filter, {
-      paymentStatus: "completed",
-      paymentMethod: paymentMethod || "card",
-      orderStatus: "preparing"
-    }, {
-      new: true
-    });
-    if (!order) return res.status(404).json({
-      success: false,
-      message: "Order not found"
-    });
-    res.json({
-      success: true,
-      message: "Payment successful",
-      order
-    });
+    const filter = isMongoId ? { _id: orderId } : { orderId };
+
+    const order = await RestaurantOrder.findOneAndUpdate(
+      filter,
+      {
+        paymentStatus: 'completed',
+        paymentMethod: paymentMethod || 'upi',
+        orderStatus: 'completed'   // 'completed' IS a valid enum value
+      },
+      { new: true, runValidators: false }
+    );
+
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+
+    res.json({ success: true, message: 'Order completed', order });
   } catch (err) {
-    console.error("Pay order error:", err.message);
-    res.status(500).json({
-      success: false,
-      message: err.message
-    });
+    console.error('Complete order error:', err.message);
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
 exports.get_api_admin_restaurant_orders = async (req, res) => {
   try {
-    const orders = await RestaurantOrder.find().sort({
-      createdAt: -1
-    });
+    // Only show orders that have NOT been marked as completed by the kitchen
+    const orders = await RestaurantOrder.find({
+      paymentStatus: 'pending',
+      orderStatus: { $ne: 'completed' }
+    }).sort({ createdAt: -1 });
+    res.json({ success: true, orders });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.get_api_admin_financials_kitchen = async (req, res) => {
+  try {
+    const totalOrders = await RestaurantOrder.countDocuments();
+    const completedOrders = await RestaurantOrder.countDocuments({ paymentStatus: 'completed' });
+    const pendingOrders  = await RestaurantOrder.countDocuments({ paymentStatus: 'pending' });
+    const cancelledOrders = await RestaurantOrder.countDocuments({ paymentStatus: 'failed' });
+
+    // Total revenue from completed orders
+    const revenueResult = await RestaurantOrder.aggregate([
+      { $match: { paymentStatus: 'completed' } },
+      { $group: { _id: null, total: { $sum: '$totalPrice' } } }
+    ]);
+    const totalRevenue = revenueResult.length > 0 ? revenueResult[0].total : 0;
+
+    // Recent completed orders (last 10)
+    const recentOrders = await RestaurantOrder.find({ paymentStatus: 'completed' })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select('orderId bookingId totalPrice items createdAt');
+
     res.json({
       success: true,
-      orders
+      stats: {
+        totalOrders,
+        completedOrders,
+        pendingOrders,
+        cancelledOrders,
+        totalRevenue
+      },
+      recentOrders
     });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: err.message
-    });
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 

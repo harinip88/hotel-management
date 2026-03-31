@@ -245,8 +245,69 @@ body, html {
     color: rgba(255, 255, 255, 0.3);
 }
 
-/* --- Mobile View --- */
+/* ============================================================
+   RESPONSIVE: Tablet (≤ 1024px)
+   ============================================================ */
+@media (max-width: 1024px) {
+    .room-grid {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 20px 4% 80px;
+        gap: 20px;
+    }
+
+    .filter-section { padding: 35px 0 20px; }
+}
+
+/* ============================================================
+   RESPONSIVE: Mobile (≤ 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+    .rooms-nav {
+        padding: 12px 5%;
+    }
+
+    .mini-logo { width: 110px; }
+
+    .filter-section {
+        padding: 25px 16px 16px;
+    }
+
+    .filter-label { font-size: 1.4rem; }
+
+    .toggle-group { flex-wrap: wrap; justify-content: center; }
+    .toggle-btn { padding: 10px 22px; font-size: 0.75rem; }
+
+    .room-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        padding: 16px 5% 60px;
+        gap: 16px;
+    }
+
+    .room-content h3 { font-size: 1.3rem; }
+    .final-price { font-size: 1.5rem; }
+}
+
+/* ============================================================
+   RESPONSIVE: Small Mobile (≤ 600px)
+   ============================================================ */
 @media (max-width: 600px) {
-    .room-grid { grid-template-columns: 1fr; }
-    .toggle-btn { padding: 10px 20px; }
+    .room-grid {
+        grid-template-columns: 1fr;
+        padding: 12px 4% 60px;
+    }
+
+    .toggle-btn { padding: 9px 18px; }
+
+    .room-media { height: 200px; }
+    .room-content { padding: 18px; }
+}
+
+/* ============================================================
+   RESPONSIVE: Extra Small (≤ 360px)
+   ============================================================ */
+@media (max-width: 360px) {
+    .filter-label { font-size: 1.2rem; }
+    .room-grid { padding: 10px 3% 50px; }
+    .room-content h3 { font-size: 1.1rem; }
+    .final-price { font-size: 1.3rem; }
 }

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Navbar from "../components/Navbar";
+import { QRCodeCanvas } from "qrcode.react";
 
 const AMENITIES = [
   {
@@ -605,40 +606,46 @@ function Rooms() {
             {bookingStep === 3 && (
               <div className="checkout-viewport">
                 <div className="checkout-card" style={{ maxWidth: "500px" }}>
-                  <h2>Simulate Payment</h2>
-                  <div className="payment-modes">
-                    <label className="pay-opt">
-                      <input
-                        type="radio"
-                        name="p"
-                        value="Card"
-                        checked={paymentMethod === "Card"}
-                        onChange={() => setPaymentMethod("Card")}
-                      />{" "}
-                      Debit / Credit Card
-                    </label>
-                    <label className="pay-opt">
-                      <input
-                        type="radio"
-                        name="p"
-                        value="UPI"
-                        checked={paymentMethod === "UPI"}
-                        onChange={() => setPaymentMethod("UPI")}
-                      />{" "}
-                      UPI / GPay
-                    </label>
+                  <h2>Scan & Pay via UPI</h2>
+                  <div style={{ background: "#f8f9fa", borderRadius: "10px", padding: "16px", marginBottom: "20px", border: "1px solid #e2e8f0" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                      <span>Room ({currentType})</span>
+                      <span>₹{basePrice}</span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                      <span>Service Fee</span>
+                      <span>₹{serviceFee}</span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                      <span>Taxes</span>
+                      <span>₹{taxes}</span>
+                    </div>
+                    <hr style={{ margin: "10px 0", borderColor: "#e2e8f0" }} />
+                    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "700" }}>
+                      <span>Total Payable</span>
+                      <span style={{ color: "#B08D57", fontSize: "18px" }}>₹{totalAmount}</span>
+                    </div>
                   </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", padding: "20px", background: "white", borderRadius: "12px", border: "2px solid #e2e8f0" }}>
+                    <p style={{ margin: 0, fontWeight: "600", color: "#1a2e44", fontSize: "14px" }}>Scan QR to pay ₹{totalAmount}</p>
+                    <QRCodeCanvas
+                      value={`upi://pay?pa=merchant@upi&pn=NisriSuites&am=${totalAmount}&cu=INR&tn=RoomBooking`}
+                      size={200}
+                      bgColor="#ffffff"
+                      fgColor="#1a2e44"
+                      level="H"
+                      style={{ borderRadius: "8px", padding: "8px", border: "1px solid #e2e8f0" }}
+                    />
+                    <p style={{ fontSize: "12px", color: "#718096", margin: 0 }}>Use any UPI app (GPay, PhonePe, Paytm) to scan</p>
+                  </div>
+
                   <button
                     className="btn-reserve"
                     onClick={handlePayment}
-                    style={{
-                      marginTop: "20px",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
+                    style={{ marginTop: "20px", display: "flex", justifyContent: "center", alignItems: "center", background: "#28a745" }}
                   >
-                    {isProcessing ? <div className="spinner"></div> : "Pay Now"}
+                    {isProcessing ? <div className="spinner"></div> : "✓ Done — Payment Done"}
                   </button>
                 </div>
               </div>

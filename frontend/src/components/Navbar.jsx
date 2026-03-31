@@ -48,27 +48,6 @@ const Navbar = ({ showBackButton = true, backLink = "/customer-hub" }) => {
           </svg>
         </button>
         <button
-          className="nav-btn booking-btn"
-          onClick={() => navigate("/booking-status")}
-          title="Booking Status"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path>
-            <line x1="16" y1="1" x2="16" y2="5"></line>
-            <line x1="8" y1="1" x2="8" y2="5"></line>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-          </svg>
-        </button>
-        <button
           className="nav-btn logout-btn"
           onClick={handleLogout}
           title="Logout"

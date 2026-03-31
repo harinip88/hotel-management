@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Navbar from "../components/Navbar";
 import "../styles/restaurant-menu.css";
+import { QRCodeCanvas } from "qrcode.react";
 
 function RestaurantMenu() {
   const navigate = useNavigate();
@@ -505,11 +506,11 @@ function RestaurantMenu() {
             </div>
           )}
 
-          {/* Order Step 3: Payment */}
+          {/* Order Step 3: UPI QR Payment */}
           {orderStep === 3 && (
             <div className="order-payment">
               <div className="payment-card-order">
-                <h2>Payment</h2>
+                <h2>Scan & Pay via UPI</h2>
 
                 <div className="payment-summary">
                   <div className="summary-item">
@@ -533,28 +534,18 @@ function RestaurantMenu() {
                   </div>
                 </div>
 
-                <div className="payment-methods">
-                  <h3>Select Payment Method</h3>
-                  <label className="payment-method">
-                    <input type="radio" name="payment" defaultChecked />
-                    <span>Card Payment</span>
-                  </label>
-                  <label className="payment-method">
-                    <input type="radio" name="payment" />
-                    <span>UPI/Digital Wallet</span>
-                  </label>
-                  <label className="payment-method">
-                    <input type="radio" name="payment" />
-                    <span>Cash at Table</span>
-                  </label>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", padding: "20px", background: "white", borderRadius: "12px", border: "2px solid #e2e8f0", marginTop: "16px" }}>
+                  <p style={{ margin: 0, fontWeight: "600", color: "#1a2e44", fontSize: "14px" }}>Scan QR to pay ₹{grandTotal}</p>
+                  <QRCodeCanvas
+                    value={`upi://pay?pa=merchant@upi&pn=NisriSuites&am=${grandTotal}&cu=INR&tn=FoodOrder`}
+                    size={200}
+                    bgColor="#ffffff"
+                    fgColor="#1a2e44"
+                    level="H"
+                    style={{ borderRadius: "8px", padding: "8px", border: "1px solid #e2e8f0" }}
+                  />
+                  <p style={{ fontSize: "12px", color: "#718096", margin: 0 }}>Use any UPI app (GPay, PhonePe, Paytm) to scan</p>
                 </div>
-
-                {isProcessing && (
-                  <div className="processing-indicator">
-                    <div className="spinner-small"></div>
-                    <p>Processing payment...</p>
-                  </div>
-                )}
 
                 <div className="button-group">
                   <button
@@ -568,8 +559,9 @@ function RestaurantMenu() {
                     className="btn-primary"
                     onClick={handlePayment}
                     disabled={isProcessing}
+                    style={{ background: "#28a745", border: "none" }}
                   >
-                    {isProcessing ? "Processing..." : `Pay ₹${grandTotal}`}
+                    {isProcessing ? "Processing..." : `✓ Done — Payment Done`}
                   </button>
                 </div>
               </div>

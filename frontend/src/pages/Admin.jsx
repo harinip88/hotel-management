@@ -34,6 +34,9 @@ function Admin() {
   const [rooms, setRooms] = useState([]);
   const [tables, setTables] = useState([]);
   const [menu, setMenu] = useState([]);
+  const [kitchenStats, setKitchenStats] = useState(null);
+  const [kitchenOrders, setKitchenOrders] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
   
   // Form States
   const [newRoom, setNewRoom] = useState({ roomId: '', type: 'single', price: 2500, image360: '' });
@@ -78,6 +81,13 @@ function Admin() {
       const mRes = await fetch('/api/admin/menu');
       const mData = await mRes.json();
       setMenu(mData.items || []);
+
+      const kRes = await fetch('/api/admin/financials/kitchen');
+      const kData = await kRes.json();
+      if (kData.success) {
+        setKitchenStats(kData.stats);
+        setKitchenOrders(kData.recentOrders || []);
+      }
     } catch (err) {
       console.error(err);
     }
@@ -194,8 +204,74 @@ function Admin() {
     overflow: 'visible' // prevents cut off dropdowns
   };
 
+  const adminTabsStyle = {
+    margin: '30px 8% 20px',
+    display: 'flex',
+    gap: '15px',
+    flexWrap: 'nowrap',
+    overflowX: 'auto',
+    background: 'white',
+    padding: '10px',
+    borderRadius: '16px',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.05)',
+    border: '1px solid #eee',
+    WebkitOverflowScrolling: 'touch',
+  };
+
+  const navBtnStyle = (isActive) => ({
+    flex: '1',
+    minWidth: '150px',
+    padding: '12px 20px',
+    borderRadius: '12px',
+    border: 'none',
+    background: isActive ? '#1A2E44' : 'transparent',
+    color: isActive ? 'white' : '#1A2E44',
+    fontWeight: 'bold',
+    fontSize: '0.95rem',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    textAlign: 'center',
+    boxShadow: isActive ? '0 4px 12px rgba(26,46,68,0.2)' : 'none',
+  });
+
   return (
     <>
+      <style>{`
+        .admin-nav-btn:hover {
+          background: #f0f4f8;
+          transform: translateY(-2px);
+        }
+        .admin-nav-btn.active:hover {
+          background: #122132;
+        }
+        
+        /* Modal Styles */
+        .admin-modal-overlay {
+          position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+          background: rgba(0,0,0,0.6);
+          display: flex; justify-content: center; align-items: center;
+          z-index: 1000; padding: 20px; backdrop-filter: blur(4px);
+        }
+        .admin-modal-content {
+          background: white; border-radius: 20px; width: 100%; max-width: 600px;
+          max-height: 90vh; overflow-y: auto; padding: 30px;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+          position: relative;
+        }
+        .admin-modal-close {
+          position: absolute; top: 20px; right: 20px;
+          background: #f1f2f6; border: none; width: 32px; height: 32px;
+          border-radius: 50%; display: flex; align-items: center; justify-content: center;
+          cursor: pointer; font-size: 1.2rem; transition: background 0.2s;
+        }
+        .admin-modal-close:hover { background: #e0e2e8; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .info-group { background: #f8f9fa; padding: 15px; border-radius: 12px; }
+        .info-label { font-size: 0.75rem; text-transform: uppercase; color: #888; font-weight: bold; margin-bottom: 5px; }
+        .info-value { font-size: 1rem; color: #1A2E44; font-weight: 500; }
+        .info-group.full { grid-column: 1 / -1; }
+      `}</style>
+
       <nav className="rooms-nav">
           <img src="/image/logooo.png" alt="Nisri Suites" className="mini-logo" />
           <div className="nav-right">
@@ -204,11 +280,12 @@ function Admin() {
           </div>
       </nav>
 
-      <section style={{ margin: '20px 8%', display: 'flex', gap: '15px' }}>
-          <button className={`reserve-btn ${activeTab==='users'?'':'inactive'}`} onClick={()=>setActiveTab('users')}>Users Control</button>
-          <button className={`reserve-btn ${activeTab==='rooms'?'':'inactive'}`} onClick={()=>setActiveTab('rooms')}>Rooms Config</button>
-          <button className={`reserve-btn ${activeTab==='tables'?'':'inactive'}`} onClick={()=>setActiveTab('tables')}>Tables Setup</button>
-          <button className={`reserve-btn ${activeTab==='menu'?'':'inactive'}`} onClick={()=>setActiveTab('menu')}>Menu Items</button>
+      <section style={adminTabsStyle}>
+          <button className={`admin-nav-btn ${activeTab==='users'?'active':''}`} style={navBtnStyle(activeTab==='users')} onClick={()=>setActiveTab('users')}>Users Control</button>
+          <button className={`admin-nav-btn ${activeTab==='rooms'?'active':''}`} style={navBtnStyle(activeTab==='rooms')} onClick={()=>setActiveTab('rooms')}>Rooms Config</button>
+          <button className={`admin-nav-btn ${activeTab==='tables'?'active':''}`} style={navBtnStyle(activeTab==='tables')} onClick={()=>setActiveTab('tables')}>Tables Setup</button>
+          <button className={`admin-nav-btn ${activeTab==='menu'?'active':''}`} style={navBtnStyle(activeTab==='menu')} onClick={()=>setActiveTab('menu')}>Menu Items</button>
+          <button className={`admin-nav-btn ${activeTab==='kitchen'?'active':''}`} style={navBtnStyle(activeTab==='kitchen')} onClick={()=>{ setActiveTab('kitchen'); fetchData(); }}>🍽️ Kitchen Stats</button>
       </section>
 
       {/* --- USERS TAB --- */}
@@ -237,9 +314,18 @@ function Admin() {
                 {users.map(u => (
                   <tr key={u._id} style={{borderBottom: '1px solid #eee'}}>
                     <td style={{padding: '10px 0'}}>{u.identifier}</td>
-                    <td>{u.role}</td>
                     <td>
-                      <button onClick={()=>deleteUser(u._id)} style={{background:'#e74c3c', color:'white', border:'none', padding:'5px 10px', borderRadius:'5px', cursor: 'pointer'}}>Delete</button>
+                      <span style={{
+                        background: u.role === 'admin' ? '#C5A059' : u.role === 'kitchen' ? '#e67e22' : '#ecf0f1',
+                        color: u.role === 'customer' ? '#1A2E44' : 'white',
+                        padding: '4px 10px', borderRadius: '12px', fontSize: '0.8rem', fontWeight: 'bold', textTransform: 'capitalize'
+                      }}>
+                        {u.role}
+                      </span>
+                    </td>
+                    <td>
+                      <button onClick={()=>setSelectedUser(u)} style={{background:'#1A2E44', color:'white', border:'none', padding:'6px 14px', borderRadius:'6px', cursor: 'pointer', marginRight: '8px', fontSize: '0.85rem'}}>View Profile</button>
+                      <button onClick={()=>deleteUser(u._id)} style={{background:'#e74c3c', color:'white', border:'none', padding:'6px 14px', borderRadius:'6px', cursor: 'pointer', fontSize: '0.85rem'}}>Delete</button>
                     </td>
                   </tr>
                 ))}
@@ -381,6 +467,116 @@ function Admin() {
             </table>
           </div>
         </main>
+      )}
+      {/* --- KITCHEN STATS TAB --- */}
+      {activeTab === 'kitchen' && kitchenStats && (
+        <main style={{margin: '0 8%'}}>
+          {/* Summary Cards */}
+          <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px'}}>
+            {[
+              { label: 'Total Orders', value: kitchenStats.totalOrders, color: '#1A2E44', icon: '📋' },
+              { label: 'Completed', value: kitchenStats.completedOrders, color: '#27ae60', icon: '✅' },
+              { label: 'Pending', value: kitchenStats.pendingOrders, color: '#e67e22', icon: '⏳' },
+              { label: 'Cancelled / Failed', value: kitchenStats.cancelledOrders, color: '#e74c3c', icon: '❌' },
+              { label: 'Food Revenue', value: `₹${kitchenStats.totalRevenue.toLocaleString('en-IN')}`, color: '#C5A059', icon: '💰' },
+            ].map(card => (
+              <div key={card.label} style={{...adminPanelStyle, textAlign:'center', padding: '24px 16px'}}>
+                <div style={{fontSize: '2rem', marginBottom: '8px'}}>{card.icon}</div>
+                <div style={{fontSize: '2rem', fontWeight: 'bold', color: card.color}}>{card.value}</div>
+                <div style={{fontSize: '0.8rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px', marginTop: '4px'}}>{card.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Recent Completed Orders Table */}
+          <div style={adminPanelStyle}>
+            <h2>Recent Completed Orders</h2>
+            {kitchenOrders.length === 0 ? (
+              <p style={{color: '#999', textAlign: 'center', padding: '30px'}}>No completed orders yet.</p>
+            ) : (
+              <table style={{width:'100%', marginTop:'16px', textAlign:'left', borderCollapse:'collapse'}}>
+                <thead>
+                  <tr style={{borderBottom:'2px solid #eee'}}>
+                    <th style={{paddingBottom:'10px'}}>Order ID</th>
+                    <th style={{paddingBottom:'10px'}}>Booking</th>
+                    <th style={{paddingBottom:'10px'}}>Items</th>
+                    <th style={{paddingBottom:'10px'}}>Total</th>
+                    <th style={{paddingBottom:'10px'}}>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {kitchenOrders.map(o => (
+                    <tr key={o._id} style={{borderBottom:'1px solid #f5f5f5'}}>
+                      <td style={{padding:'10px 0', fontFamily:'monospace', fontSize:'0.85rem'}}>{o.orderId}</td>
+                      <td style={{padding:'10px 0'}}>{o.bookingId}</td>
+                      <td style={{padding:'10px 0', fontSize:'0.85rem', color:'#555'}}>
+                        {o.items.map(i => `${i.name} ×${i.quantity}`).join(', ')}
+                      </td>
+                      <td style={{padding:'10px 0', fontWeight:'bold', color:'#C5A059'}}>₹{o.totalPrice}</td>
+                      <td style={{padding:'10px 0', fontSize:'0.8rem', color:'#888'}}>{new Date(o.createdAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </main>
+      )}
+      {activeTab === 'kitchen' && !kitchenStats && (
+        <p style={{textAlign:'center', padding:'40px', color:'#999'}}>Loading kitchen statistics…</p>
+      )}
+
+      {/* --- USER PROFILE MODAL --- */}
+      {selectedUser && (
+        <div className="admin-modal-overlay" onClick={(e) => { if(e.target === e.currentTarget) setSelectedUser(null) }}>
+          <div className="admin-modal-content">
+            <button className="admin-modal-close" onClick={() => setSelectedUser(null)}>×</button>
+            <h2 style={{marginTop: 0, borderBottom: '2px solid #eee', paddingBottom: '15px'}}>Profile: {selectedUser.identifier}</h2>
+            
+            <div className="info-grid">
+              <div className="info-group">
+                <div className="info-label">First Name</div>
+                <div className="info-value">{selectedUser.firstName || '—'}</div>
+              </div>
+              <div className="info-group">
+                <div className="info-label">Last Name</div>
+                <div className="info-value">{selectedUser.lastName || '—'}</div>
+              </div>
+              <div className="info-group">
+                <div className="info-label">Email Address</div>
+                <div className="info-value">{selectedUser.email || '—'}</div>
+              </div>
+              <div className="info-group">
+                <div className="info-label">Phone Number</div>
+                <div className="info-value">{selectedUser.phone || '—'}</div>
+              </div>
+              <div className="info-group full">
+                <div className="info-label">Address</div>
+                <div className="info-value" style={{whiteSpace: 'pre-wrap'}}>{selectedUser.address || '—'}</div>
+              </div>
+            </div>
+
+            {selectedUser.idCardImage && (
+              <div style={{marginTop: '25px', borderTop: '2px solid #eee', paddingTop: '20px'}}>
+                <div className="info-label" style={{marginBottom: '10px'}}>ID Card / Passport</div>
+                <img src={selectedUser.idCardImage} alt="ID Card" style={{width: '100%', borderRadius: '12px', border: '1px solid #ccc'}} />
+              </div>
+            )}
+            
+            {!selectedUser.idCardImage && (
+              <p style={{textAlign: 'center', color: '#888', fontStyle: 'italic', marginTop: '20px'}}>No ID card provided.</p>
+            )}
+            
+            <div style={{marginTop: '30px', textAlign: 'center'}}>
+              <button 
+                onClick={() => setSelectedUser(null)}
+                style={{background: '#1A2E44', color: 'white', border: 'none', padding: '12px 30px', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold'}}
+              >
+                Close Profile
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
     </>

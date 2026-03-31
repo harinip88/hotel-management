@@ -7,7 +7,6 @@ import KitchenLogin from "./pages/KitchenLogin";
 import AdminLogin from "./pages/AdminLogin";
 import CustomerHub from "./pages/CustomerHub";
 import CustomerProfile from "./pages/CustomerProfile";
-import BookingStatus from "./pages/BookingStatus";
 import Rooms from "./pages/Rooms";
 import Tables from "./pages/Tables";
 import Kitchen from "./pages/Kitchen";
@@ -35,7 +34,6 @@ function App() {
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/customer-hub" element={<CustomerHub />} />
         <Route path="/customer-profile" element={<CustomerProfile />} />
-        <Route path="/booking-status" element={<BookingStatus />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/tables" element={<Tables />} />
         <Route path="/kitchen" element={<Kitchen />} />

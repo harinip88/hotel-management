@@ -42,21 +42,17 @@ function CustomerHub() {
         </div>
       </div>
 
-      <button
-        onClick={() => navigate("/booking-status")}
-        className="btn-booking"
-      >
-        Booking Status
-      </button>
-      <button
-        onClick={() => navigate("/customer-profile")}
-        className="btn-profile"
-      >
-        My Profile
-      </button>
-      <button onClick={handleLogout} className="btn-logout">
-        Logout
-      </button>
+      <div className="hub-actions">
+        <button
+          onClick={() => navigate("/customer-profile")}
+          className="btn-profile"
+        >
+          My Profile
+        </button>
+        <button onClick={handleLogout} className="btn-logout">
+          Logout
+        </button>
+      </div>
     </div>
   );
 }

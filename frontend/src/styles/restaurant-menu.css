@@ -721,7 +721,9 @@
   flex: 1;
 }
 
-/* Responsive */
+/* ============================================================
+   RESPONSIVE: Large tablet (≤ 1024px)
+   ============================================================ */
 @media (max-width: 1024px) {
   .menu-content {
     flex-direction: column;
@@ -730,57 +732,106 @@
   .cart-sidebar {
     width: 100%;
     position: static;
+    top: auto;
+    order: -1; /* cart above menu on tablet */
+    max-height: none;
   }
 
   .order-confirmation {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .restaurant-menu-container {
-    padding: 20px 15px 60px;
-  }
-
-  .menu-header {
-    flex-direction: column;
-    text-align: center;
-    gap: 15px;
-  }
-
-  .menu-header h1 {
-    font-size: 1.8rem;
-  }
-
-  .items-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 15px;
+    grid-template-columns: 1fr 1fr;
   }
 
   .review-card,
   .payment-card-order,
   .success-card-order {
-    padding: 25px;
+    padding: 30px 24px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE: Tablet (≤ 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  .restaurant-menu-container {
+    padding: 16px 14px 60px;
+  }
+
+  .menu-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 16px;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  .menu-header h1 {
+    font-size: 1.6rem;
+    margin: 0;
+  }
+
+  .category-title {
+    font-size: 1.4rem;
+  }
+
+  .items-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .review-card,
+  .payment-card-order,
+  .success-card-order {
+    padding: 22px 16px;
+    max-width: 100%;
+  }
+
+  .order-confirmation {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
   .button-group {
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .button-group button {
+    width: 100%;
+  }
+
+  /* QR payment */
+  .order-payment .payment-card-order canvas {
+    width: 170px !important;
+    height: 170px !important;
   }
 }
 
+/* ============================================================
+   RESPONSIVE: Mobile (≤ 480px)
+   ============================================================ */
 @media (max-width: 480px) {
   .items-grid {
     grid-template-columns: 1fr;
   }
 
-  .confirm-detail .label {
-    font-size: 0.8rem;
+  .restaurant-menu-container {
+    padding: 12px 10px 50px;
   }
 
-  .confirm-detail .value {
+  .menu-header {
+    padding: 14px 12px;
+  }
+
+  .menu-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .category-title {
     font-size: 1.1rem;
   }
 
+  /* Cart becomes a bottom sheet on mobile */
   .cart-sidebar {
     position: fixed;
     bottom: 0;
@@ -788,6 +839,51 @@
     right: 0;
     width: 100%;
     border-radius: var(--border-radius) var(--border-radius) 0 0;
-    max-height: 70vh;
+    max-height: 72vh;
+    overflow-y: auto;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.15);
+    z-index: 500;
+    order: 0;
+  }
+
+  .order-confirmation {
+    grid-template-columns: 1fr;
+  }
+
+  .confirm-detail .label {
+    font-size: 0.78rem;
+  }
+
+  .confirm-detail .value {
+    font-size: 1rem;
+  }
+
+  .review-card h2,
+  .payment-card-order h2,
+  .success-card-order h2 {
+    font-size: 1.4rem;
+  }
+
+  .order-review,
+  .order-payment,
+  .order-success {
+    padding: 16px 10px;
+  }
+
+  /* QR payment */
+  .order-payment .payment-card-order canvas {
+    width: 150px !important;
+    height: 150px !important;
   }
 }
+
+/* ============================================================
+   RESPONSIVE: Extra Small (≤ 360px)
+   ============================================================ */
+@media (max-width: 360px) {
+  .menu-header h1 { font-size: 1.1rem; }
+  .category-title { font-size: 1rem; }
+  .items-grid { gap: 10px; }
+  .order-payment .payment-card-order canvas { width: 130px !important; height: 130px !important; }
+}
+
