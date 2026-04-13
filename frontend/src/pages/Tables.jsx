@@ -145,7 +145,7 @@ function Tables() {
       if (data.success) {
         const confirmedBookingId = data.booking.bookingId;
         setBookingId(confirmedBookingId);
-        
+
         // Save full booking context (table price from DB) to localStorage
         localStorage.setItem("currentBookingId", confirmedBookingId);
         localStorage.setItem("bookingType", "table");
@@ -662,7 +662,7 @@ function Tables() {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", padding: "20px", background: "white", borderRadius: "12px", border: "2px solid #e2e8f0" }}>
                   <p style={{ margin: 0, fontWeight: "600", color: "#1a2e44", fontSize: "14px" }}>Scan QR to pay ₹{tablePrice}</p>
                   <QRCodeCanvas
-                    value={`upi://pay?pa=merchant@upi&pn=NisriSuites&am=${tablePrice}&cu=INR&tn=TableBooking-${selectedTable?.tableNumber}`}
+                    value={`upi://pay?pa=9884090188@nyes&pn=NisriSuites&am=${tablePrice}&cu=INR&tn=TableBooking-${selectedTable?.tableNumber}`}
                     size={200}
                     bgColor="#ffffff"
                     fgColor="#1a2e44"
@@ -714,23 +714,23 @@ function Tables() {
 
                 {showFoodPrompt ? (
                   <div className="food-prompt-card" style={{ marginTop: "25px", padding: "20px", background: "#f8f9fa", borderRadius: "12px", border: "1px solid #e2e8f0", width: "100%", maxWidth: "450px" }}>
-                     <p style={{ fontWeight: "600", color: "#1a2e44", fontSize: "16px", marginBottom: "15px" }}>Do you want to order food to your table?</p>
-                     <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
-                        <button 
-                          className="btn-reserve" 
-                          style={{ background: "#28a745", padding: "10px 24px" }}
-                          onClick={handleProceedToMenu}
-                        >
-                          Yes, Order Food
-                        </button>
-                        <button 
-                          className="btn-reserve" 
-                          style={{ background: "#6c757d", padding: "10px 24px" }}
-                          onClick={() => setShowFoodPrompt(false)}
-                        >
-                          No, Thanks
-                        </button>
-                     </div>
+                    <p style={{ fontWeight: "600", color: "#1a2e44", fontSize: "16px", marginBottom: "15px" }}>Do you want to order food to your table?</p>
+                    <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+                      <button
+                        className="btn-reserve"
+                        style={{ background: "#28a745", padding: "10px 24px" }}
+                        onClick={handleProceedToMenu}
+                      >
+                        Yes, Order Food
+                      </button>
+                      <button
+                        className="btn-reserve"
+                        style={{ background: "#6c757d", padding: "10px 24px" }}
+                        onClick={() => setShowFoodPrompt(false)}
+                      >
+                        No, Thanks
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div

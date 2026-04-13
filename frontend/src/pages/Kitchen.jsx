@@ -48,7 +48,7 @@ function Kitchen() {
     if (processingIds.has(orderId)) return; // prevent double-click
     setProcessingIds(prev => new Set(prev).add(orderId));
     try {
-      const res = await fetch(`/api/restaurant/orders/${orderId}/pay`, {
+      const res = await fetch(`/api/restaurant/orders/${orderId}/complete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
       });

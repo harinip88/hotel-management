@@ -523,30 +523,52 @@ exports.post_api_restaurant_orders_orderId_pay = async (req, res) => {
     const isMongoId = mongoose.Types.ObjectId.isValid(orderId);
     const filter = isMongoId ? { _id: orderId } : { orderId };
 
+    // Only update payment status — do NOT touch orderStatus so the kitchen can still see it
     const order = await RestaurantOrder.findOneAndUpdate(
       filter,
       {
         paymentStatus: 'completed',
-        paymentMethod: paymentMethod || 'upi',
-        orderStatus: 'completed'   // 'completed' IS a valid enum value
+        paymentMethod: paymentMethod || 'upi'
       },
       { new: true, runValidators: false }
     );
 
     if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
 
-    res.json({ success: true, message: 'Order completed', order });
+    res.json({ success: true, message: 'Payment recorded', order });
   } catch (err) {
-    console.error('Complete order error:', err.message);
+    console.error('Pay order error:', err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Dedicated endpoint for the kitchen to mark food as prepared/complete
+exports.post_api_restaurant_orders_orderId_complete = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const isMongoId = mongoose.Types.ObjectId.isValid(orderId);
+    const filter = isMongoId ? { _id: orderId } : { orderId };
+
+    const order = await RestaurantOrder.findOneAndUpdate(
+      filter,
+      { orderStatus: 'completed' },
+      { new: true, runValidators: false }
+    );
+
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+
+    res.json({ success: true, message: 'Order marked as complete by kitchen', order });
+  } catch (err) {
+    console.error('Kitchen complete order error:', err.message);
     res.status(500).json({ success: false, message: err.message });
   }
 };
 
 exports.get_api_admin_restaurant_orders = async (req, res) => {
   try {
-    // Only show orders that have NOT been marked as completed by the kitchen
+    // Show all orders not yet completed by the kitchen, regardless of payment status.
+    // This ensures paid-but-unprepared orders remain visible to kitchen staff.
     const orders = await RestaurantOrder.find({
-      paymentStatus: 'pending',
       orderStatus: { $ne: 'completed' }
     }).sort({ createdAt: -1 });
     res.json({ success: true, orders });

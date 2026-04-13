@@ -225,33 +225,33 @@ function Rooms() {
     filteredRooms.length > 0
       ? filteredRooms[0]
       : {
-          title:
-            currentType === "single"
-              ? "Premium Single Suite"
-              : "Luxury Double Suite",
-          location: "Bengaluru, India",
-          price: currentType === "single" ? 2500 : 4000,
-          guestsCount: currentType === "single" ? 2 : 4,
-          bedrooms: currentType === "single" ? 1 : 2,
-          beds: currentType === "single" ? 1 : 2,
-          bathrooms: currentType === "single" ? 1 : 2,
-          rating: 4.92,
-          reviewsCount: 124,
-          description: `Experience the finest level of comfort in our ${currentType === "single" ? "Premium Single Suite" : "Luxury Double Suite"}. Centrally located, featuring stunning city views layout borders layouts correctly backwards smoothly loaded set triggers backwards correctly.`,
-          images:
-            currentType === "single"
-              ? ["/image/single-room.png"]
-              : ["/image/double-room.png"],
-        };
+        title:
+          currentType === "single"
+            ? "Premium Single Suite"
+            : "Luxury Double Suite",
+        location: "Bengaluru, India",
+        price: currentType === "single" ? 2500 : 4000,
+        guestsCount: currentType === "single" ? 2 : 4,
+        bedrooms: currentType === "single" ? 1 : 2,
+        beds: currentType === "single" ? 1 : 2,
+        bathrooms: currentType === "single" ? 1 : 2,
+        rating: 4.92,
+        reviewsCount: 124,
+        description: `Experience the finest level of comfort in our ${currentType === "single" ? "Premium Single Suite" : "Luxury Double Suite"}. Centrally located, featuring stunning city views layout borders layouts correctly backwards smoothly loaded set triggers backwards correctly.`,
+        images:
+          currentType === "single"
+            ? ["/image/single-room.png"]
+            : ["/image/double-room.png"],
+      };
 
   const nights =
     fromDate && toDate
       ? Math.max(
-          1,
-          Math.floor(
-            (new Date(toDate) - new Date(fromDate)) / (1000 * 60 * 60 * 24),
-          ),
-        )
+        1,
+        Math.floor(
+          (new Date(toDate) - new Date(fromDate)) / (1000 * 60 * 60 * 24),
+        ),
+      )
       : 0;
   const basePrice = nights * currentRoom.price;
   const serviceFee = Math.floor(basePrice * 0.1);
@@ -287,10 +287,10 @@ function Rooms() {
 
         const data = await response.json();
         if (!data.success) throw new Error(data.message || "Failed booking");
-        
+
         // Save current booking id for combined calculations down the line
         if (data.booking && data.booking.bookingId) {
-           localStorage.setItem("currentBookingId", data.booking.bookingId);
+          localStorage.setItem("currentBookingId", data.booking.bookingId);
         }
       }
 
@@ -361,8 +361,8 @@ function Rooms() {
                   <div className="gallery-grid">
                     <div className="primary-img">
                       {currentRoom.image &&
-                      (currentRoom.image.includes("momento360") ||
-                        currentRoom.image.includes("iframe")) ? (
+                        (currentRoom.image.includes("momento360") ||
+                          currentRoom.image.includes("iframe")) ? (
                         <iframe
                           src={currentRoom.image}
                           allowFullScreen={true}
@@ -630,7 +630,7 @@ function Rooms() {
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", padding: "20px", background: "white", borderRadius: "12px", border: "2px solid #e2e8f0" }}>
                     <p style={{ margin: 0, fontWeight: "600", color: "#1a2e44", fontSize: "14px" }}>Scan QR to pay ₹{totalAmount}</p>
                     <QRCodeCanvas
-                      value={`upi://pay?pa=merchant@upi&pn=NisriSuites&am=${totalAmount}&cu=INR&tn=RoomBooking`}
+                      value={`upi://pay?pa=9884090188@nyes&pn=NisriSuites&am=${totalAmount}&cu=INR&tn=RoomBooking`}
                       size={200}
                       bgColor="#ffffff"
                       fgColor="#1a2e44"
@@ -677,58 +677,58 @@ function Rooms() {
 
                   {showFoodPrompt ? (
                     <div className="food-prompt-card" style={{ marginTop: "25px", padding: "20px", background: "#f8f9fa", borderRadius: "12px", border: "1px solid #e2e8f0", width: "100%", maxWidth: "450px" }}>
-                       <p style={{ fontWeight: "600", color: "#1a2e44", fontSize: "16px", marginBottom: "15px" }}>Do you want to order food to your suite?</p>
-                       <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
-                          <button 
-                            className="btn-reserve" 
-                            style={{ background: "#28a745", padding: "10px 24px" }}
-                            onClick={() => {
-                              // Use the latest booked room data if saved/available
-                              navigate("/restaurant-menu");
-                            }}
-                          >
-                            Yes, Order Food
-                          </button>
-                          <button 
-                            className="btn-reserve" 
-                            style={{ background: "#6c757d", padding: "10px 24px" }}
-                            onClick={() => setShowFoodPrompt(false)}
-                          >
-                            No, Thanks
-                          </button>
-                       </div>
+                      <p style={{ fontWeight: "600", color: "#1a2e44", fontSize: "16px", marginBottom: "15px" }}>Do you want to order food to your suite?</p>
+                      <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+                        <button
+                          className="btn-reserve"
+                          style={{ background: "#28a745", padding: "10px 24px" }}
+                          onClick={() => {
+                            // Use the latest booked room data if saved/available
+                            navigate("/restaurant-menu");
+                          }}
+                        >
+                          Yes, Order Food
+                        </button>
+                        <button
+                          className="btn-reserve"
+                          style={{ background: "#6c757d", padding: "10px 24px" }}
+                          onClick={() => setShowFoodPrompt(false)}
+                        >
+                          No, Thanks
+                        </button>
+                      </div>
                     </div>
                   ) : (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "15px",
-                      marginTop: "20px",
-                      justifyContent: "center",
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <button
-                      className="btn-reserve"
-                      style={{ width: "200px" }}
-                      onClick={() => {
-                        setBookingStep(1);
-                        setFromDate("");
-                        setToDate("");
-                        fetchUserBookedRooms();
-                        toast.success("Ready to book another room!");
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "15px",
+                        marginTop: "20px",
+                        justifyContent: "center",
+                        flexWrap: "wrap",
                       }}
                     >
-                      ➕ Book Another Room
-                    </button>
-                    <button
-                      className="btn-reserve"
-                      style={{ width: "200px", background: "#6c757d" }}
-                      onClick={() => navigate("/customer-hub")}
-                    >
-                      ✓ Return to Hub
-                    </button>
-                  </div>
+                      <button
+                        className="btn-reserve"
+                        style={{ width: "200px" }}
+                        onClick={() => {
+                          setBookingStep(1);
+                          setFromDate("");
+                          setToDate("");
+                          fetchUserBookedRooms();
+                          toast.success("Ready to book another room!");
+                        }}
+                      >
+                        ➕ Book Another Room
+                      </button>
+                      <button
+                        className="btn-reserve"
+                        style={{ width: "200px", background: "#6c757d" }}
+                        onClick={() => navigate("/customer-hub")}
+                      >
+                        ✓ Return to Hub
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

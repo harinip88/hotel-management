@@ -21,6 +21,7 @@ router.get("/api/restaurant/orders/:bookingId", restaurantController.get_api_res
 router.post("/api/restaurant/orders", restaurantController.post_api_restaurant_orders);
 router.post("/api/restaurant/orders/cancel", restaurantController.post_api_restaurant_orders_cancel);
 router.post("/api/restaurant/orders/:orderId/pay", restaurantController.post_api_restaurant_orders_orderId_pay);
+router.post("/api/restaurant/orders/:orderId/complete", restaurantController.post_api_restaurant_orders_orderId_complete);
 router.get("/api/admin/restaurant/orders", restaurantController.get_api_admin_restaurant_orders);
 router.get("/api/admin/financials/kitchen", restaurantController.get_api_admin_financials_kitchen);
 router.get("/api/tables", restaurantController.get_api_tables);

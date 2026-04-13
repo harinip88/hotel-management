@@ -23,37 +23,39 @@ function CustomerHub() {
   };
 
   return (
-    <div className="stripe-wrapper">
-      <div className="brand-overlay" onClick={() => navigate("/restaurant-menu")}>
-        <img src="/image/order.png" alt="Order Food" className="hub-logo" />
-      </div>
-
-      <div className="stripe rooms-stripe" onClick={() => navigate("/rooms")}>
-        <div className="stripe-content">
-          <h2>The Suites</h2>
-          <p>Nisri Nights</p>
+    <>
+      
+      <div className="stripe-wrapper">
+        <div className="stripe rooms-stripe" onClick={() => navigate("/rooms")}>
+          <div className="stripe-content">
+            <h2>The Suites</h2>
+            <p>Nisri Nights</p>
+          </div>
         </div>
-      </div>
 
-      <div className="stripe tables-stripe" onClick={() => navigate("/tables")}>
-        <div className="stripe-content">
-          <h2>The Restaurant</h2>
-          <p>Nisri Bites</p>
-        </div>
-      </div>
-
-      <div className="hub-actions">
-        <button
-          onClick={() => navigate("/customer-profile")}
-          className="btn-profile"
+        <div
+          className="stripe tables-stripe"
+          onClick={() => navigate("/tables")}
         >
-          My Profile
-        </button>
-        <button onClick={handleLogout} className="btn-logout">
-          Logout
-        </button>
+          <div className="stripe-content">
+            <h2>The Restaurant</h2>
+            <p>Nisri Bites</p>
+          </div>
+        </div>
+
+        <div className="hub-actions">
+          <button
+            onClick={() => navigate("/customer-profile")}
+            className="btn-profile"
+          >
+            My Profile
+          </button>
+          <button onClick={handleLogout} className="btn-logout">
+            Logout
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
